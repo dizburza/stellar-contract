@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.next/
+out/
+cache/
+broadcast/
+*.key
+*.pem
+.DS_Store
+.build-instructions.md
+CLAUDE.md
+demo-output.log
+target/
