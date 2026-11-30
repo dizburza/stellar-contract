@@ -97,3 +97,18 @@ Mandate contract: `CDIEUPIJM4ASSS3ROZJYTYSKVQJHNMF5FHJHXUGCLWLR2ITNUJUKEEMU`
 * Expiry uses ledger time, which can drift a few seconds from wall-clock time.
 * Batch names are unique per contract and cannot be reused.
 * Not audited. Do not use with real funds.
+
+## Factory
+
+`contracts/factory` creates one payroll contract per organization, the way the EVM factory does. The payroll code is uploaded once and the factory keeps its hash. `create_org(creator, token, signers, quorum)` deploys a new instance from that hash and runs `init` in the same transaction, so nobody can claim the signer set between the two. It returns the new contract's address and emits `OrgCreated`.
+
+Testnet run: factory `CBDMZQYC35ZYYEFXJEVHTGTBRJ3N76B3I3G6KZ23CFXLRT7N7GKA3ZDR`, which made organization `CCRTQG2OTCYWSHEVJVFEGJMFYZGYAYUEKRVW6GVQSENQ6E53Q7NDH2W6` ([tx](https://stellar.expert/explorer/testnet/tx/4de19548d405ecb0206b4cbb2e46e8f3ed39cf097ea1df70092ac900600fa79d)).
+
+```
+stellar contract build
+HASH=$(stellar contract upload --wasm target/wasm32v1-none/release/payroll.wasm --source <key> --network testnet)
+stellar contract deploy --wasm target/wasm32v1-none/release/factory.wasm --source <key> --network testnet -- --payroll_wasm_hash $HASH
+stellar contract invoke --id <factory> --source <key> --network testnet -- create_org --creator <G> --token <C> --signers '["G..","G.."]' --quorum 2
+```
+
+The factory tests deploy the compiled payroll code, so run `stellar contract build` before `cargo test`.
